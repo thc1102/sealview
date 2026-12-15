@@ -1,12 +1,14 @@
 # Windows x64 构建说明
 
-本项目的 GUI（eframe/egui）、CLI 和加密核心都可以用 Windows MSVC 工具链编译。当前开发机没有 Windows 链接器和 Windows SDK，因此只做了交叉目标检查：
+本项目的 GUI（eframe/egui）、CLI 和加密核心都可以用 Windows MSVC 工具链编译。仓库的 GitHub Actions 会在 `windows-2022` runner 上原生构建、运行自动化测试并打包 Windows x64 zip。
+
+当前 Linux 开发机没有 Windows 链接器和 Windows SDK，因此本地只做了交叉目标检查：
 
 ```text
 cargo check --target x86_64-pc-windows-msvc -p sealview-core -p sealview-cli -p sealview-gui
 ```
 
-该检查通过；**还没有在 Windows 上实际链接、打包和运行**。Linux 版已经实际构建和验证。
+该检查通过。Windows 原生链接、测试和打包由 GitHub Actions 完成；仍建议在真实 Windows 桌面做一次 GUI 人工验收。
 
 ## 一、原生 Windows 构建（推荐）
 
@@ -72,7 +74,7 @@ CLI：
 可以构造如下目录：
 
 ```text
-SealView-0.1.0-win-x64\
+SealView-<version>-win-x64\
   sealview-viewer.exe
   sealview.exe
   pdfium.dll
@@ -141,17 +143,14 @@ cargo build --release --target x86_64-pc-windows-gnu \
 - **剪贴板**：Windows 也会把复制的文本放入系统剪贴板，剪贴板历史（Win+V）或其他软件可能保存它；这是与 Linux 相同的安全边界。
 - **测试**：`cargo test -p sealview-core -p sealview-cli` 不需要 PDFium；GUI 的 PDFium smoke test 需要 `SEALVIEW_PDFIUM` 或把 `pdfium.dll` 放到测试可执行文件能找到的位置。
 
-## 四、CI 建议
+## 四、现有 GitHub Actions
 
-最小矩阵：
+`.github/workflows/build.yml` 中的 `windows-x64` job 使用 `windows-2022` runner：
 
-```yaml
-windows-latest:
-  - install Rust MSVC
-  - cargo test -p sealview-core -p sealview-cli
-  - download pdfium-win-x64.tgz
-  - cargo build --release -p sealview-gui -p sealview-cli
-  - start the packaged GUI in the runner desktop session as a smoke test
-```
+1. 安装 Rust stable MSVC 工具链和 Python；
+2. 下载固定版本的 PDFium 并校验 SHA-256；
+3. 运行 `cargo test --release`（核心、CLI 和 GUI/PDFium 测试）；
+4. 构建 `.exe` 并生成 Windows x64 zip；
+5. 上传 artifact，推送 `v*` 标签时自动附到 GitHub Release。
 
-Windows runner 有交互式桌面会话，可以直接做启动 smoke test；正式发布前还应在一台干净的 Windows 10/11 机器上做一次人工冒烟测试。
+Windows runner 也可以做启动 smoke test；正式发布前还应在一台干净的 Windows 10/11 机器上做一次人工冒烟测试。

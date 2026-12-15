@@ -6,7 +6,7 @@ SealView 把“加密文件”和“专用查看器”配成一对：A 机器只
 
 ![SealView 查看加密 PDF](docs/screenshots/02-pdf.png)
 
-> **当前交付边界**：Linux x86_64 可运行 MVP；密码学核心、CLI、A→B 流程和 GUI 均已实测。当前同一 GUI 同时提供“查看”和“打包”两个标签页；生产版本应按规划拆成只含公钥的打包端和只含私钥的查看端，并完成独立安全审计。
+> **当前交付边界**：Linux x86_64 已本机实测；Linux arm64 和 Windows x64 已由 GitHub Actions 原生构建并通过自动化测试，尚未在真实 Windows 桌面做人工 GUI 验收。当前同一 GUI 同时提供“查看”和“打包”两个标签页；生产版本应按规划拆成只含公钥的打包端和只含私钥的查看端，并完成独立安全审计。
 
 ## 自动构建
 
@@ -18,7 +18,7 @@ SealView 把“加密文件”和“专用查看器”配成一对：A 机器只
 | Linux arm64 | `ubuntu-22.04-arm` | `sealview-<version>-linux-arm64.tar.gz` |
 | Windows x64 | `windows-2022` | `sealview-<version>-windows-x64.zip` |
 
-每个包同时生成 `.sha256` 校验文件。推送 `v*` 标签时，工作流会自动创建 GitHub Release 并附加三个平台的产物；普通推送的包在 Actions 运行的 Artifacts 中下载。PDFium 在 CI 中下载固定版本并由 SHA-256 校验，不依赖工作机构建时临时获取最新版本。
+每个包同时生成 `.sha256` 校验文件。推送 `v*` 标签时，工作流会自动创建 GitHub Release 并附加三个平台的产物；普通推送的包在 Actions 运行的 Artifacts 中下载；最新发布见 [Releases](https://github.com/thc1102/sealview/releases)。PDFium 在 CI 中下载固定版本并由 SHA-256 校验，不依赖工作机构建时临时获取最新版本。
 
 ## 已实现
 
@@ -142,7 +142,7 @@ Library libxkbcommon-x11.so could not be loaded
 
 没有 PDFium 时，图片和文本仍可查看，PDF 会给出明确错误，不会静默调用外部应用。
 
-Windows x64 的原生 MSVC 构建和 Linux 交叉编译方案见 [docs/WINDOWS_BUILD.md](docs/WINDOWS_BUILD.md)。当前代码已通过 Windows MSVC 目标的 `cargo check`，但还没有在 Windows 上链接和运行。
+Windows x64 的 MSVC 构建说明见 [docs/WINDOWS_BUILD.md](docs/WINDOWS_BUILD.md)。GitHub Actions 在 `windows-2022` 上原生构建、运行测试并打包；当前 Linux 开发机上也额外通过了 Windows MSVC 目标的 `cargo check`。
 
 ## 测试
 
@@ -201,7 +201,7 @@ vendor/pdfium/     PDFium 动态库与许可证
 - 尚无发送者签名、可信公钥白名单、收件人撤销/轮换；
 - 尚未实现平台级防截屏（Windows `SetWindowDisplayAffinity`、macOS `NSWindow.sharingType`、Android `FLAG_SECURE`）；
 - PDF 整文件解密到内存（上限 256 MiB），未切换到 PDFium 自定义按需读取/按页流式解密；核心已提供随机读取，GUI 尚未使用；
-- 尚无 Windows/macOS 实机构建和运行验证（Windows MSVC 目标已通过 `cargo check`）、独立代码审计、模糊测试/跨语言测试向量和硬件密钥支持；
+- Windows x64 已由 Actions 原生构建并通过自动化测试，但尚未做 Windows GUI 桌面人工验收；macOS 未验证；独立代码审计、模糊测试/跨语言测试向量和硬件密钥支持尚未实施；
 - 当前一个 GUI 可执行文件含两种角色，未拆成两个构建产物；
 - 未实现安装包、自动更新和系统托盘/文件关联。
 

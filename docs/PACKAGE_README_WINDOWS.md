@@ -1,8 +1,10 @@
-# SealView 0.1.0（Windows x64）
+# SealView（Windows x64）
 
 SealView 是一个“公钥打包、私钥运行时解密查看”的文档查看器：`.svw` 容器中的 PDF、图片和文本只在专用查看器进程内解密，不写明文临时文件。
 
 这是 Windows 10/11 x64 可运行包。当前同一个 GUI 同时提供“查看”和“打包”页；生产版本应拆分两个角色并完成独立审计。
+
+本包由 GitHub Actions 的 `windows-2022` runner 原生构建；核心、CLI 和 PDFium 渲染测试已在 Windows 上通过。正式发布前仍建议在真实 Windows 桌面做一次 GUI 冒烟验收。
 
 ![SealView PDF viewer](docs/screenshots/02-pdf.png)
 

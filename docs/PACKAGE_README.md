@@ -1,4 +1,4 @@
-# SealView 0.1.0（Linux）
+# SealView（Linux）
 
 SealView 是一个“公钥打包、私钥运行时解密查看”的文档查看器：`.svw` 容器中的 PDF、图片和文本只在专用查看器进程内解密，不写明文临时文件。
 
