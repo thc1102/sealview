@@ -1,0 +1,124 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R 8 0 R 10 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Length 1236 >>
+stream
+1 1 1 rg 0 0 595 842 re f
+0.055 0.125 0.27 rg 0 770 595 72 re f
+0.20 0.79 0.72 rg 0 766 595 4 re f
+BT 0.75 0.86 1 rg /F1 13 Tf 1 0 0 1 42 800 Tm (SEALVIEW / RUNTIME DOCUMENT) Tj ET
+BT 0.06 0.09 0.16 rg /F2 38 Tf 1 0 0 1 42 650 Tm (Confidential) Tj ET
+BT 0.06 0.09 0.16 rg /F2 38 Tf 1 0 0 1 42 606 Tm (briefing) Tj ET
+0.20 0.39 1 rg 42 566 150 5 re f
+BT 0.28 0.34 0.44 rg /F1 14 Tf 1 0 0 1 42 518 Tm (This PDF is rendered from an encrypted .svw container.) Tj ET
+0.93 0.96 1 rg 42 240 511 220 re f
+0.20 0.39 1 rg 42 240 8 220 re f
+BT 0.06 0.09 0.16 rg /F2 16 Tf 1 0 0 1 72 414 Tm (Core promise) Tj ET
+BT 0.22 0.28 0.38 rg /F1 12 Tf 1 0 0 1 72 376 Tm (The file is encrypted with the recipient's public key.) Tj ET
+BT 0.22 0.28 0.38 rg /F1 12 Tf 1 0 0 1 72 348 Tm (The plaintext is produced only while SealView is open.) Tj ET
+BT 0.22 0.28 0.38 rg /F1 12 Tf 1 0 0 1 72 320 Tm (No temporary viewer file is written to the filesystem.) Tj ET
+0.055 0.125 0.27 rg 42 86 511 110 re f
+BT 0.55 0.82 0.77 rg /F1 11 Tf 1 0 0 1 64 150 Tm (RECIPIENT-BOUND) Tj ET
+BT 1 1 1 rg /F2 19 Tf 1 0 0 1 64 114 Tm (Only the matching private key can open this file.) Tj ET
+BT 0.45 0.5 0.58 rg /F1 9 Tf 1 0 0 1 42 52 Tm (SealView demo asset  ∑  page 1 of 3) Tj ET
+
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Length 1613 >>
+stream
+1 1 1 rg 0 0 595 842 re f
+0.055 0.125 0.27 rg 0 770 595 72 re f
+0.20 0.79 0.72 rg 0 766 595 4 re f
+BT 0.75 0.86 1 rg /F1 13 Tf 1 0 0 1 42 800 Tm (SEALVIEW / HOW IT WORKS) Tj ET
+BT 0.06 0.09 0.16 rg /F2 30 Tf 1 0 0 1 42 686 Tm (What the container hides) Tj ET
+BT 0.28 0.34 0.44 rg /F1 13 Tf 1 0 0 1 42 652 Tm (Metadata is encrypted inside the authenticated manifest.) Tj ET
+0.96 0.97 0.99 rg 42 560 511 62 re f
+BT 0.20 0.39 1 rg /F2 15 Tf 1 0 0 1 58 594 Tm (01) Tj ET
+BT 0.06 0.09 0.16 rg /F2 13 Tf 1 0 0 1 100 595 Tm (Original file name) Tj ET
+BT 0.40 0.45 0.53 rg /F1 10 Tf 1 0 0 1 100 576 Tm (Encrypted in the manifest) Tj ET
+0.96 0.97 0.99 rg 42 484 511 62 re f
+BT 0.20 0.39 1 rg /F2 15 Tf 1 0 0 1 58 518 Tm (02) Tj ET
+BT 0.06 0.09 0.16 rg /F2 13 Tf 1 0 0 1 100 519 Tm (MIME type and size) Tj ET
+BT 0.40 0.45 0.53 rg /F1 10 Tf 1 0 0 1 100 500 Tm (Encrypted in the manifest) Tj ET
+0.96 0.97 0.99 rg 42 408 511 62 re f
+BT 0.20 0.39 1 rg /F2 15 Tf 1 0 0 1 58 442 Tm (03) Tj ET
+BT 0.06 0.09 0.16 rg /F2 13 Tf 1 0 0 1 100 443 Tm (File contents) Tj ET
+BT 0.40 0.45 0.53 rg /F1 10 Tf 1 0 0 1 100 424 Tm (Chunked AES-256-GCM) Tj ET
+0.96 0.97 0.99 rg 42 332 511 62 re f
+BT 0.20 0.39 1 rg /F2 15 Tf 1 0 0 1 58 366 Tm (04) Tj ET
+BT 0.06 0.09 0.16 rg /F2 13 Tf 1 0 0 1 100 367 Tm (Recipient slots) Tj ET
+BT 0.40 0.45 0.53 rg /F1 10 Tf 1 0 0 1 100 348 Tm (X25519 HPKE key encapsulation) Tj ET
+BT 0.30 0.36 0.46 rg /F1 11 Tf 1 0 0 1 42 104 Tm (Tampering with the header, manifest, or any ciphertext chunk fails authentication.) Tj ET
+BT 0.45 0.5 0.58 rg /F1 9 Tf 1 0 0 1 42 52 Tm (SealView demo asset  ∑  page 2 of 3) Tj ET
+
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 7 0 R >>
+endobj
+9 0 obj
+<< /Length 1595 >>
+stream
+1 1 1 rg 0 0 595 842 re f
+0.055 0.125 0.27 rg 0 770 595 72 re f
+0.20 0.79 0.72 rg 0 766 595 4 re f
+BT 0.75 0.86 1 rg /F1 13 Tf 1 0 0 1 42 800 Tm (SEALVIEW / VERIFICATION) Tj ET
+0.055 0.125 0.27 rg 42 552 511 190 re f
+BT 0.55 0.82 0.77 rg /F1 13 Tf 1 0 0 1 70 684 Tm (CHUNKED AUTHENTICATED ENCRYPTION) Tj ET
+BT 1 1 1 rg /F2 30 Tf 1 0 0 1 70 632 Tm (Decrypt. Render. Forget.) Tj ET
+BT 0.75 0.86 1 rg /F1 12 Tf 1 0 0 1 70 592 Tm (The plaintext never leaves process memory on Linux.) Tj ET
+BT 0.06 0.09 0.16 rg /F2 15 Tf 1 0 0 1 42 480 Tm (Verified properties) Tj ET
+0.20 0.79 0.72 rg 42 438 8 8 re f
+BT 0.22 0.28 0.38 rg /F1 12 Tf 1 0 0 1 64 437 Tm (Header and manifest are bound by a keyed MAC.) Tj ET
+0.20 0.79 0.72 rg 42 404 8 8 re f
+BT 0.22 0.28 0.38 rg /F1 12 Tf 1 0 0 1 64 403 Tm (Each 256 KiB chunk is independently authenticated.) Tj ET
+0.20 0.79 0.72 rg 42 370 8 8 re f
+BT 0.22 0.28 0.38 rg /F1 12 Tf 1 0 0 1 64 369 Tm (The final file length is checked against the manifest.) Tj ET
+0.20 0.79 0.72 rg 42 336 8 8 re f
+BT 0.22 0.28 0.38 rg /F1 12 Tf 1 0 0 1 64 335 Tm (A missing, reordered, or truncated chunk is rejected.) Tj ET
+0.20 0.79 0.72 rg 42 302 8 8 re f
+BT 0.22 0.28 0.38 rg /F1 12 Tf 1 0 0 1 64 301 Tm (Locking clears the private key and document session.) Tj ET
+0.98 0.95 0.87 rg 42 138 511 86 re f
+BT 0.55 0.37 0.02 rg /F2 10 Tf 1 0 0 1 60 190 Tm (REMINDER) Tj ET
+BT 0.36 0.28 0.12 rg /F1 11 Tf 1 0 0 1 60 166 Tm (Client-side protection cannot stop screenshots or memory forensics.) Tj ET
+BT 0.45 0.5 0.58 rg /F1 9 Tf 1 0 0 1 42 52 Tm (SealView demo asset  ∑  page 3 of 3) Tj ET
+
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 9 0 R >>
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000134 00000 n 
+0000000204 00000 n 
+0000000279 00000 n 
+0000001567 00000 n 
+0000001703 00000 n 
+0000003368 00000 n 
+0000003504 00000 n 
+0000005151 00000 n 
+trailer
+<< /Size 11 /Root 1 0 R >>
+startxref
+5288
+%%EOF

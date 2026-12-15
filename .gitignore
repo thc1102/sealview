@@ -1,0 +1,6 @@
+/target
+**/target
+/dist
+/vendor/pdfium/lib/pdfium.dll
+.DS_Store
+*.part-*

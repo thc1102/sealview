@@ -1,0 +1,18 @@
+{
+  "type": "sealview-identity",
+  "version": 1,
+  "algorithm": "X25519-HPKE-AES256GCM",
+  "label": "Bob 的查看端",
+  "fingerprint": "2bcd8824e870a3595ddf9c66f032c94f",
+  "public_key": "4R6BYnQLo/uBVStsg1i2BQF0DGveQH5ZTDU33zt8oTM=",
+  "kdf": {
+    "algorithm": "argon2id",
+    "m_cost_kib": 65536,
+    "t_cost": 3,
+    "p_cost": 1,
+    "salt": "+2gNuZ9e4NaM9+IK/3munA=="
+  },
+  "cipher": "AES-256-GCM",
+  "nonce": "tYKe6T3mJlSfOhRy",
+  "ciphertext": "yGh9UFDcyEuoB75fnP+w4JT5DQpxRMTEG0MFO+fIbzG55s/LTK/2/Ll6onVrkHjphnX6mwMugcgsCNjzovFxNV1ueGzD+7T9ocrrvM+u"
+}

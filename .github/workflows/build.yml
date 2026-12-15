@@ -1,0 +1,105 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: "1"
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux-x86_64
+            os: ubuntu-22.04
+            platform: linux
+            arch: x64
+          - name: linux-arm64
+            os: ubuntu-22.04-arm
+            platform: linux
+            arch: arm64
+          - name: windows-x64
+            os: windows-2022
+            platform: windows
+            arch: x64
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.name }}
+
+      - name: Install Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch pinned PDFium
+        run: python scripts/fetch_pdfium.py --platform ${{ matrix.platform }} --arch ${{ matrix.arch }}
+
+      - name: Test core and CLI
+        run: cargo test --locked --release -p sealview-core -p sealview-cli
+
+      - name: Test GUI document renderer
+        run: cargo test --locked --release -p sealview-gui
+
+      - name: Build release binaries
+        run: cargo build --locked --release -p sealview-gui -p sealview-cli
+
+      - name: Package release
+        run: python scripts/package_ci.py --platform ${{ matrix.platform }} --arch ${{ matrix.arch }} --output-dir dist
+
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: sealview-${{ matrix.name }}
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    name: GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download all packages
+        uses: actions/download-artifact@v4
+        with:
+          pattern: sealview-*
+          path: release-artifacts
+          merge-multiple: true
+
+      - name: Show release assets
+        run: ls -lah release-artifacts
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release-artifacts/*
+          generate_release_notes: true
+          fail_on_unmatched_files: true

@@ -1,0 +1,8 @@
+{
+  "type": "sealview-public-key",
+  "version": 1,
+  "algorithm": "X25519-HPKE-AES256GCM",
+  "label": "Bob 的查看端",
+  "fingerprint": "2bcd8824e870a3595ddf9c66f032c94f",
+  "public_key": "4R6BYnQLo/uBVStsg1i2BQF0DGveQH5ZTDU33zt8oTM="
+}

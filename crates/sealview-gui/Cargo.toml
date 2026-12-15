@@ -1,0 +1,21 @@
+[package]
+name = "sealview-gui"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "sealview-viewer"
+path = "src/main.rs"
+
+[dependencies]
+sealview-core = { path = "../sealview-core" }
+base64.workspace = true
+directories.workspace = true
+eframe.workspace = true
+egui.workspace = true
+image.workspace = true
+pdfium-render.workspace = true
+rfd.workspace = true
+serde_json.workspace = true
+zeroize.workspace = true
