@@ -169,6 +169,8 @@ struct ViewerState {
     session: Option<ViewSession>,
     error: Option<String>,
     page: usize,
+    jump_page: String,
+    jump_error: Option<String>,
     zoom: f32,
     pdf_texture: Option<PageTexture>,
     pdf_render_failed: Option<(usize, i32)>,
@@ -184,6 +186,8 @@ impl ViewerState {
             session: None,
             error: None,
             page: 0,
+            jump_page: "1".to_string(),
+            jump_error: None,
             zoom: 1.0,
             pdf_texture: None,
             pdf_render_failed: None,
@@ -197,6 +201,8 @@ impl ViewerState {
         self.pdf_render_failed = None;
         self.image_texture = None;
         self.page = 0;
+        self.jump_page = "1".to_string();
+        self.jump_error = None;
         self.zoom = 1.0;
         self.error = None;
     }
@@ -634,6 +640,8 @@ impl SealViewApp {
                 self.viewer.session = Some(session);
                 self.viewer.image_texture = texture;
                 self.viewer.page = 0;
+                self.viewer.jump_page = "1".to_string();
+                self.viewer.jump_error = None;
                 self.viewer.zoom = 1.0;
                 self.viewer.pdf_texture = None;
                 self.viewer.pdf_render_failed = None;
@@ -1626,6 +1634,7 @@ impl SealViewApp {
             let mut new_page = self.viewer.page;
             let mut new_zoom = self.viewer.zoom;
             let mut changed = false;
+            let mut jump_requested = false;
             match kind {
                 DocumentKind::Pdf => {
                     ui.horizontal_wrapped(|ui| {
@@ -1634,6 +1643,8 @@ impl SealViewApp {
                             .clicked();
                         if prev {
                             new_page = new_page.saturating_sub(1);
+                            self.viewer.jump_page = (new_page + 1).to_string();
+                            self.viewer.jump_error = None;
                             changed = true;
                         }
                         ui.label(
@@ -1649,8 +1660,33 @@ impl SealViewApp {
                             .clicked();
                         if next {
                             new_page += 1;
+                            self.viewer.jump_page = (new_page + 1).to_string();
+                            self.viewer.jump_error = None;
                             changed = true;
                         }
+                        ui.add_space(8.0);
+                        ui.label(RichText::new("跳转至").size(12.5).color(MUTED));
+                        let jump_response = ui.add(
+                            egui::TextEdit::singleline(&mut self.viewer.jump_page)
+                                .hint_text("页码")
+                                .desired_width(52.0)
+                                .margin(egui::Margin::symmetric(8, 6))
+                                .font(egui::TextStyle::Body),
+                        );
+                        let jump_enter = jump_response.lost_focus()
+                            && ui.input(|input| input.key_pressed(egui::Key::Enter));
+                        if jump_response.changed() {
+                            self.viewer.jump_error = None;
+                        }
+                        let jump_clicked = ui.add(theme::secondary_button("跳转")).clicked();
+                        if jump_enter || jump_clicked {
+                            jump_requested = true;
+                        }
+                        ui.label(
+                            RichText::new(format!("/ {page_count}"))
+                                .size(12.0)
+                                .color(FAINT),
+                        );
                         ui.add_space(8.0);
                         if ui.add(theme::secondary_button("-")).clicked() {
                             new_zoom = (new_zoom - 0.25).max(0.5);
@@ -1704,6 +1740,27 @@ impl SealViewApp {
                         );
                     });
                 }
+            }
+            if jump_requested {
+                match parse_page_jump(&self.viewer.jump_page, page_count) {
+                    Ok(index) => {
+                        self.viewer.jump_error = None;
+                        self.viewer.jump_page = (index + 1).to_string();
+                        if index != new_page {
+                            new_page = index;
+                            changed = true;
+                        }
+                    }
+                    Err(message) => {
+                        self.viewer.jump_error = Some(message);
+                    }
+                }
+            }
+            if let Some(message) = self.viewer.jump_error.as_ref() {
+                ui.add_space(2.0);
+                ui.add(
+                    egui::Label::new(RichText::new(message.as_str()).size(12.0).color(RED)).wrap(),
+                );
             }
             if changed {
                 if new_page != self.viewer.page {
@@ -2290,6 +2347,24 @@ fn info_row(ui: &mut Ui, label: &str, value: &str) {
     });
 }
 
+/// Parse a 1-based page number typed by the user and return a 0-based index.
+fn parse_page_jump(raw: &str, page_count: usize) -> Result<usize, String> {
+    if page_count == 0 {
+        return Err("当前文档没有可跳转的页面。".to_string());
+    }
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return Err(format!("请输入要跳转的页码（1–{page_count}）。"));
+    }
+    let page: usize = trimmed
+        .parse()
+        .map_err(|_| format!("请输入数字页码（1–{page_count}）。"))?;
+    if page == 0 || page > page_count {
+        return Err(format!("页码超出范围，请输入 1–{page_count}。"));
+    }
+    Ok(page - 1)
+}
+
 fn short_fingerprint(fingerprint: &sealview_core::Fingerprint) -> String {
     let full = format_fingerprint(fingerprint);
     let groups: Vec<&str> = full.split(' ').collect();
@@ -2317,4 +2392,25 @@ fn auto_output_for(input: &Path) -> String {
         .join(format!("sealed-{stamp}.svw"))
         .display()
         .to_string()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_page_jump;
+
+    #[test]
+    fn parses_valid_page_numbers() {
+        assert_eq!(parse_page_jump("1", 3), Ok(0));
+        assert_eq!(parse_page_jump(" 3 ", 3), Ok(2));
+        assert_eq!(parse_page_jump("2", 3), Ok(1));
+    }
+
+    #[test]
+    fn rejects_invalid_page_numbers() {
+        assert!(parse_page_jump("", 3).is_err());
+        assert!(parse_page_jump("0", 3).is_err());
+        assert!(parse_page_jump("4", 3).is_err());
+        assert!(parse_page_jump("abc", 3).is_err());
+        assert!(parse_page_jump("2", 0).is_err());
+    }
 }
