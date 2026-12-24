@@ -43,6 +43,7 @@ fi
 cp -a "$ROOT/docs/FORMAT.md" "$PKG/docs/FORMAT.md"
 cp -a "$ROOT/docs/THREAT_MODEL.md" "$PKG/docs/THREAT_MODEL.md"
 cp -a "$ROOT/docs/WINDOWS_BUILD.md" "$PKG/docs/WINDOWS_BUILD.md"
+cp -a "$ROOT/docs/GLIBC_COMPAT.md" "$PKG/docs/GLIBC_COMPAT.md"
 if [ -d "$ROOT/docs/screenshots" ]; then
   cp -a "$ROOT/docs/screenshots/." "$PKG/docs/screenshots/"
 fi

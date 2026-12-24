@@ -17,6 +17,7 @@ SealView 是一个“公钥打包、私钥运行时解密查看”的文档查�
 系统要求：
 
 - Linux，架构与压缩包文件名一致（`x86_64` 或 `arm64`）；
+- **glibc 2.28 或更新**（已在 Debian 10 / glibc 2.28 环境构建并校验符号版本）；
 - `libX11`、`libGL`、`libxkbcommon`；X11 下还需要 `libxkbcommon-x11-0`（常规桌面系统一般已安装）；
 - 一个能解析 `xdg-desktop-portal` 的桌面环境用于文件选择框；也可以直接在界面里输入路径，或把文件拖进窗口。
 

@@ -94,7 +94,10 @@ def extract(data: bytes, platform: str, arch: str, dest: pathlib.Path) -> pathli
         return library
     finally:
         for child in tmp_dir.glob("*"):
-            child.unlink(missing_ok=True)
+            try:
+                child.unlink()
+            except FileNotFoundError:
+                pass
         try:
             tmp_dir.rmdir()
         except OSError:

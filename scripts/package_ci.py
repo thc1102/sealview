@@ -41,7 +41,9 @@ def copy_file(source: pathlib.Path, target: pathlib.Path, mode: int | None = Non
 def copy_tree(source: pathlib.Path, target: pathlib.Path) -> None:
     if not source.is_dir():
         raise SystemExit(f"Missing directory: {source}")
-    shutil.copytree(source, target, dirs_exist_ok=True)
+    if target.exists():
+        shutil.rmtree(target)
+    shutil.copytree(source, target)
 
 
 def package_name(version: str, platform: str, arch: str) -> str:
@@ -139,7 +141,7 @@ def main() -> int:
             / "DroidSansFallbackFull.LICENSE.txt",
         )
 
-        for doc in ("FORMAT.md", "THREAT_MODEL.md", "WINDOWS_BUILD.md"):
+        for doc in ("FORMAT.md", "THREAT_MODEL.md", "WINDOWS_BUILD.md", "GLIBC_COMPAT.md"):
             copy_file(ROOT / "docs" / doc, package / "docs" / doc)
         copy_tree(ROOT / "docs" / "screenshots", package / "docs" / "screenshots")
         copy_tree(ROOT / "demo", package / "demo")

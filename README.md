@@ -14,9 +14,11 @@ SealView 把“加密文件”和“专用查看器”配成一对：A 机器只
 
 | 平台 | Runner | 产物 |
 |---|---|---|
-| Linux x86_64 | `ubuntu-22.04` | `sealview-<version>-linux-x86_64.tar.gz` |
-| Linux arm64 | `ubuntu-22.04-arm` | `sealview-<version>-linux-arm64.tar.gz` |
+| Linux x86_64 | `ubuntu-22.04` + Debian 10 容器 | `sealview-<version>-linux-x86_64.tar.gz` |
+| Linux arm64 | `ubuntu-22.04-arm` + Debian 10 容器 | `sealview-<version>-linux-arm64.tar.gz` |
 | Windows x64 | `windows-2022` | `sealview-<version>-windows-x64.zip` |
+
+Linux 任务在 Debian 10（glibc 2.28）容器内构建，并在打包前用 `scripts/check_glibc.py` 拒绝高于 `GLIBC_2.28` 的符号依赖，因此 Linux 发布包最低支持 glibc 2.28。
 
 每个包同时生成 `.sha256` 校验文件。推送 `v*` 标签时，工作流会自动创建 GitHub Release 并附加三个平台的产物；普通推送的包在 Actions 运行的 Artifacts 中下载；最新发布见 [Releases](https://github.com/thc1102/sealview/releases)。PDFium 在 CI 中下载固定版本并由 SHA-256 校验，不依赖工作机构建时临时获取最新版本。
 
@@ -142,7 +144,7 @@ Library libxkbcommon-x11.so could not be loaded
 
 没有 PDFium 时，图片和文本仍可查看，PDF 会给出明确错误，不会静默调用外部应用。
 
-Windows x64 的 MSVC 构建说明见 [docs/WINDOWS_BUILD.md](docs/WINDOWS_BUILD.md)。GitHub Actions 在 `windows-2022` 上原生构建、运行测试并打包；当前 Linux 开发机上也额外通过了 Windows MSVC 目标的 `cargo check`。
+Linux glibc 2.28 兼容性说明见 [docs/GLIBC_COMPAT.md](docs/GLIBC_COMPAT.md)。Windows x64 的 MSVC 构建说明见 [docs/WINDOWS_BUILD.md](docs/WINDOWS_BUILD.md)。GitHub Actions 在 `windows-2022` 上原生构建、运行测试并打包；当前 Linux 开发机上也额外通过了 Windows MSVC 目标的 `cargo check`。
 
 ## 测试
 

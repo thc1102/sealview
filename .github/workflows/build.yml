@@ -20,26 +20,87 @@ env:
   RUST_BACKTRACE: "1"
 
 jobs:
-  build:
-    name: ${{ matrix.name }}
+  build-linux:
+    name: linux-${{ matrix.arch }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         include:
-          - name: linux-x86_64
+          - arch: x86_64
             os: ubuntu-22.04
-            platform: linux
-            arch: x64
-          - name: linux-arm64
+            platform_arch: x64
+          - arch: arm64
             os: ubuntu-22.04-arm
-            platform: linux
-            arch: arm64
-          - name: windows-x64
-            os: windows-2022
-            platform: windows
-            arch: x64
+            platform_arch: arm64
+    # Build inside Debian 10 (glibc 2.28) so the binaries stay usable on
+    # older distributions such as UOS with glibc 2.28.
+    container:
+      image: debian:buster-slim
+      options: --user root
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Install Debian 10 build tools
+        run: |
+          printf '%s\n' \
+            'deb [trusted=yes] http://archive.debian.org/debian buster main' \
+            'deb [trusted=yes] http://archive.debian.org/debian-security buster/updates main' \
+            > /etc/apt/sources.list
+          apt-get -o Acquire::Check-Valid-Until=false update
+          DEBIAN_FRONTEND=noninteractive apt-get -o APT::Sandbox::User=root \
+            -y --no-install-recommends install \
+            build-essential ca-certificates curl python3 xz-utils git
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+            | sh -s -- -y --profile minimal --default-toolchain 1.100.1
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+      - name: Cache Cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: glibc228-${{ matrix.arch }}
+
+      - name: Fetch pinned PDFium
+        run: python3 scripts/fetch_pdfium.py --platform linux --arch ${{ matrix.platform_arch }}
+
+      - name: Test core and CLI
+        run: cargo test --locked --release -p sealview-core -p sealview-cli
+
+      - name: Test GUI document renderer
+        run: cargo test --locked --release -p sealview-gui
+
+      - name: Build release binaries
+        run: cargo build --locked --release -p sealview-gui -p sealview-cli
+
+      - name: Verify glibc 2.28 compatibility
+        run: |
+          python3 scripts/check_glibc.py --max 2.28 \
+            target/release/sealview-viewer \
+            target/release/sealview \
+            vendor/pdfium/lib/libpdfium.so
+
+      - name: Package release
+        run: python3 scripts/package_ci.py --platform linux --arch ${{ matrix.platform_arch }} --output-dir dist
+
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: sealview-linux-${{ matrix.arch }}
+          path: dist/*
+          if-no-files-found: error
+
+  build-windows:
+    name: windows-x64
+    runs-on: windows-2022
+    timeout-minutes: 60
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -50,7 +111,7 @@ jobs:
       - name: Cache Cargo
         uses: Swatinem/rust-cache@v2
         with:
-          key: ${{ matrix.name }}
+          key: windows-x64
 
       - name: Install Python
         uses: actions/setup-python@v5
@@ -58,7 +119,7 @@ jobs:
           python-version: "3.12"
 
       - name: Fetch pinned PDFium
-        run: python scripts/fetch_pdfium.py --platform ${{ matrix.platform }} --arch ${{ matrix.arch }}
+        run: python scripts/fetch_pdfium.py --platform windows --arch x64
 
       - name: Test core and CLI
         run: cargo test --locked --release -p sealview-core -p sealview-cli
@@ -70,19 +131,19 @@ jobs:
         run: cargo build --locked --release -p sealview-gui -p sealview-cli
 
       - name: Package release
-        run: python scripts/package_ci.py --platform ${{ matrix.platform }} --arch ${{ matrix.arch }} --output-dir dist
+        run: python scripts/package_ci.py --platform windows --arch x64 --output-dir dist
 
       - name: Upload package
         uses: actions/upload-artifact@v4
         with:
-          name: sealview-${{ matrix.name }}
+          name: sealview-windows-x64
           path: dist/*
           if-no-files-found: error
 
   release:
     name: GitHub Release
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: build
+    needs: [build-linux, build-windows]
     runs-on: ubuntu-latest
     permissions:
       contents: write
