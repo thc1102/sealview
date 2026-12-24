@@ -1,8 +1,10 @@
 # 第三方组件声明（Third-Party Notices）
 
-SealView 0.1.0 组合使用了下列第三方组件。本文件按 `cargo tree --target x86_64-unknown-linux-gnu` 的解析结果列出 Rust crate 名称、版本和 SPDX 许可证标识，供合规审查和后续 `cargo deny`/`cargo about` 流程使用。
+SealView 组合使用了下列第三方组件。本文件按 `cargo tree --target x86_64-unknown-linux-gnu` 的解析结果列出 Rust crate 名称、版本和 SPDX 许可证标识，供合规审查和后续 `cargo deny`/`cargo about` 流程使用。
 
 完整许可证文本位于各 crate 的上游发布包中；发布二进制时请保留本声明，并按项目发布流程补充所需许可证全文。
+
+`vendor/eframe` 是 eframe 0.31.1 的本地副本，修改了 Linux 图形显示偏好（见 `vendor/eframe/PATCH_NOTES.md`）；其许可证全文在 `vendor/eframe/LICENSE-MIT` 和 `vendor/eframe/LICENSE-APACHE`。
 
 ## 运行库与数据文件
 

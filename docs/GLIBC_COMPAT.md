@@ -49,7 +49,19 @@ python3 scripts/check_glibc.py --max 2.28 \
 - CLI 在该环境内成功执行 `inspect` 和 `verify`（使用演示身份）；
 - 同一份二进制在宿主机（较新 glibc/Mesa）上打开加密 PDF、显示中文界面正常。
 
-注意：在 headless chroot 中使用 Debian 10 自带 Mesa 18.3 + Xvfb 做 GUI 启动测试时，窗口创建报 `GLXBadContextTag`；同一容器内 `glxinfo` 和 `glxgears` 正常，而该二进制在宿主机 Xvfb 上 GUI 正常。因此判定为旧 Mesa/Xvfb 的环境问题，不是 glibc/动态链接问题；真实的 UOS 桌面 GUI 仍建议用发布包做一次人工验收。
+## UOS / 旧 Mesa 的 GLXBadContextTag 修复
+
+在 Debian 10 自带的 Mesa 18.3 + Xvfb 中，原版 eframe 的 GLX 路径会在创建 OpenGL 3.3 Core 上下文后报：
+
+```text
+Failed to call XMapRaised: XError { description: "GLXBadContextTag", ... }
+```
+
+`glxinfo`/`glxgears` 和独立的最小 GLX 3.3 Core 程序在该环境都能工作，因此问题出在 eframe/glutin 的 GLX 集成路径；UOS x86 的旧 Mesa 上也能复现同一错误。
+
+修复方式：项目内 `vendor/eframe` 是 eframe 0.31.1 的副本，唯一改动是 Linux 上把 GL 显示创建顺序从 `GlxThenEgl` 改为 `EglThenGlx`（`ApiPreference::PreferEgl`）。如果 EGL 不可用，仍会回退到 GLX。诊断时可用 `SEALVIEW_USE_GLX=1` 恢复上游顺序。
+
+修复后在**同一 Debian 10 / glibc 2.28 / Mesa 18.3 / Xvfb** 环境中，应用能打开窗口、解锁身份、加载加密 PDF 并显示中文界面。因此 UOS x86 上的 `GLXBadContextTag` 应当一起消失。
 
 ## 支持边界
 

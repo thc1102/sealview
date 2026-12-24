@@ -30,6 +30,10 @@ install -m 755 "$ROOT/scripts/run-viewer.sh" "$PKG/run-viewer.sh"
 install -m 644 "$ROOT/vendor/pdfium/lib/libpdfium.so" "$PKG/libpdfium.so"
 install -m 644 "$ROOT/vendor/pdfium/LICENSE" "$PKG/vendor/pdfium/LICENSE"
 install -m 644 "$ROOT/vendor/pdfium/VERSION" "$PKG/vendor/pdfium/VERSION"
+mkdir -p "$PKG/vendor/eframe"
+for f in LICENSE-MIT LICENSE-APACHE PATCH_NOTES.md; do
+  install -m 644 "$ROOT/vendor/eframe/$f" "$PKG/vendor/eframe/$f"
+done
 install -m 644 "$ROOT/crates/sealview-gui/assets/icon.png" "$PKG/icon.png"
 install -m 644 "$ROOT/crates/sealview-gui/assets/DroidSansFallbackFull.LICENSE.txt" \
   "$PKG/crates/sealview-gui/assets/DroidSansFallbackFull.LICENSE.txt"

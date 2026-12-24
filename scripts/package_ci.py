@@ -151,6 +151,12 @@ def main() -> int:
         copy_file(pdfium_license, package / "vendor" / "pdfium" / "LICENSE")
         copy_file(pdfium_version, package / "vendor" / "pdfium" / "VERSION")
 
+        for name in ("LICENSE-MIT", "LICENSE-APACHE", "PATCH_NOTES.md"):
+            copy_file(
+                ROOT / "vendor" / "eframe" / name,
+                package / "vendor" / "eframe" / name,
+            )
+
         if args.platform == "linux":
             archive = output_dir / f"{name}.tar.gz"
             if archive.exists():

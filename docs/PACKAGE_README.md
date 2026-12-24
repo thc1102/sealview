@@ -14,6 +14,8 @@ SealView 是一个“公钥打包、私钥运行时解密查看”的文档查�
 
 `run-viewer.sh` 会自动设置同目录的 `libpdfium.so`；如果 `runtime-libs/` 存在，还会把缺少的 X11 键盘辅助库加入 `LD_LIBRARY_PATH`。普通桌面系统若已有 `libxkbcommon-x11-0`，无需额外安装。
 
+本版本在 Linux 上优先使用 EGL 创建 OpenGL 上下文，修复 UOS/Debian 10（Mesa 18.3）上 GLX 报 `GLXBadContextTag` 的问题。如果 EGL 不可用会自动回退；需要诊断时可设置 `SEALVIEW_USE_GLX=1` 恢复旧顺序。
+
 系统要求：
 
 - Linux，架构与压缩包文件名一致（`x86_64` 或 `arm64`）；

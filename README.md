@@ -29,6 +29,7 @@ Linux 任务在 Debian 10（glibc 2.28）容器内构建，并在打包前用 `s
 - **多收件人**：一个文件可包含最多 32 个密钥槽，所有收件人共享同一个随机 CEK。
 - **认证容器**：头部用 CEK 派生的 HMAC-SHA256 认证；加密清单和每个数据块用 AEAD 认证；篡改、缺块、乱序、截断和追加数据都会被拒绝。
 - **运行时内存查看**：PDF 由内嵌 PDFium 在 Rust 侧按页渲染成位图，图片由 Rust 解码后送入 egui 纹理，文本只在原生界面中显示；不调用系统外部查看器，不经过浏览器。
+- **旧 Mesa 兼容**：Linux 上优先使用 EGL 创建 OpenGL 上下文（`vendor/eframe` 补丁），避开 Mesa 18.3/UOS 上 GLX 的 `GLXBadContextTag`；EGL 不可用时回退 GLX，可用 `SEALVIEW_USE_GLX=1` 强制旧顺序。
 - **只读文本复制**：文本查看器保持只读，但允许拖选文本并按 Ctrl+C 复制；PDF 和图片仍只以位图显示，不提供打印或明文导出按钮。
 - **不写明文临时文件**：查看路径不创建 `TempDir`/`cacheDir` 明文文件，不维护“最近打开”记录。锁定会丢弃会话、私钥和纹理。
 - **流式打包**：分块读取和写入，支持大文件、进度显示和原子输出。
@@ -144,7 +145,7 @@ Library libxkbcommon-x11.so could not be loaded
 
 没有 PDFium 时，图片和文本仍可查看，PDF 会给出明确错误，不会静默调用外部应用。
 
-Linux glibc 2.28 兼容性说明见 [docs/GLIBC_COMPAT.md](docs/GLIBC_COMPAT.md)。Windows x64 的 MSVC 构建说明见 [docs/WINDOWS_BUILD.md](docs/WINDOWS_BUILD.md)。GitHub Actions 在 `windows-2022` 上原生构建、运行测试并打包；当前 Linux 开发机上也额外通过了 Windows MSVC 目标的 `cargo check`。
+Linux glibc 2.28 兼容性和旧 Mesa 的 `GLXBadContextTag` 修复见 [docs/GLIBC_COMPAT.md](docs/GLIBC_COMPAT.md)。Windows x64 的 MSVC 构建说明见 [docs/WINDOWS_BUILD.md](docs/WINDOWS_BUILD.md)。GitHub Actions 在 `windows-2022` 上原生构建、运行测试并打包；当前 Linux 开发机上也额外通过了 Windows MSVC 目标的 `cargo check`。
 
 ## 测试
 
