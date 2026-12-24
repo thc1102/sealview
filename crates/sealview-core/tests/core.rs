@@ -1,5 +1,5 @@
 use std::fs;
-use std::io::{Seek, SeekFrom, Write};
+use std::io::{Read, Seek, SeekFrom, Write};
 
 use sealview_core::container::{inspect_file, seal_file, ContainerSession, SealOptions};
 use sealview_core::format::{random_bytes, Manifest, MAX_CHUNK_SIZE, MIN_CHUNK_SIZE};
@@ -310,9 +310,19 @@ fn file_changed_after_open_is_detected() {
     let unlocked = unlock_identity(&identity, "passphrase-1234").unwrap();
     let mut session = ContainerSession::open(&source, &unlocked).unwrap();
     let len = fs::metadata(&source).unwrap().len();
-    let mut file = fs::OpenOptions::new().write(true).open(&source).unwrap();
+    let mut file = fs::OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open(&source)
+        .unwrap();
     file.seek(SeekFrom::End(-1)).unwrap();
-    file.write_all(&[0xff]).unwrap();
+    let mut last = [0u8; 1];
+    file.read_exact(&mut last).unwrap();
+    // Toggle a bit rather than writing a fixed byte: the original tag byte
+    // could already be 0xff, which would leave the container unchanged.
+    last[0] ^= 0x01;
+    file.seek(SeekFrom::End(-1)).unwrap();
+    file.write_all(&last).unwrap();
     drop(file);
     assert_eq!(fs::metadata(&source).unwrap().len(), len);
     assert!(matches!(session.verify_all(), Err(Error::Authentication)));
