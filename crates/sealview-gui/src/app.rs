@@ -1049,9 +1049,12 @@ impl SealViewApp {
         );
         ui.add_space(4.0);
         ui.label(
-            RichText::new("v0.1.0 · 离线 · 无网络请求")
-                .size(11.0)
-                .color(FAINT),
+            RichText::new(format!(
+                "v{} · 离线 · 无网络请求",
+                env!("CARGO_PKG_VERSION")
+            ))
+            .size(11.0)
+            .color(FAINT),
         );
     }
 

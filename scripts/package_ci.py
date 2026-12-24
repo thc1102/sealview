@@ -151,10 +151,10 @@ def main() -> int:
         copy_file(pdfium_license, package / "vendor" / "pdfium" / "LICENSE")
         copy_file(pdfium_version, package / "vendor" / "pdfium" / "VERSION")
 
-        for name in ("LICENSE-MIT", "LICENSE-APACHE", "PATCH_NOTES.md"):
+        for legal_file in ("LICENSE-MIT", "LICENSE-APACHE", "PATCH_NOTES.md"):
             copy_file(
-                ROOT / "vendor" / "eframe" / name,
-                package / "vendor" / "eframe" / name,
+                ROOT / "vendor" / "eframe" / legal_file,
+                package / "vendor" / "eframe" / legal_file,
             )
 
         if args.platform == "linux":
